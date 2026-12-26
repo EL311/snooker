@@ -1,0 +1,38 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+*.egg-info/
+
+# Local Kit runs, logs and crash files
+/_build/
+/_out/
+/cache/
+/logs/
+*.log
+*.dmp
+/core
+/core.[0-9]*
+
+# Local credentials, editor state and OS metadata
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Distributable copy of the tracked scene, extension and previews
+
+/snooker*.zip

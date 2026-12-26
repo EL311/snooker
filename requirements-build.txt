@@ -1,0 +1,7 @@
+# Optional standalone Python 3.12 environment for tools/build.py and tools/render.py.
+# The Isaac Sim extension uses the Python packages bundled with Kit.
+usd-core==25.5.1
+numpy==1.26.4
+shapely==2.1.2
+matplotlib==3.11.1
+mitsuba==3.7.1

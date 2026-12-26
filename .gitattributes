@@ -1,0 +1,25 @@
+* text=auto
+
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.toml text eol=lf
+*.txt  text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+# OpenUSD exports ASCII layers with a final blank line.
+*.usda text eol=lf whitespace=-blank-at-eof
+
+# NineBall.usd and Replay.usd use the binary USD crate format.
+*.usd  binary
+*.usdc binary
+*.usdz binary
+*.png  binary
+*.zip  binary
+*.gz binary
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+web/vendor/*.min.js -diff linguist-vendored

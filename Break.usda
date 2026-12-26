@@ -1,0 +1,35 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary cameraSettings = {
+            dictionary Perspective = {
+                double3 position = (3.2, -6.3, 4.9)
+                double3 target = (-0.24, 0, 0.54)
+            }
+            string boundCamera = "/World/Views/Overview"
+        }
+    }
+    defaultPrim = "World"
+    endTimeCode = 1200
+    framesPerSecond = 60
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @./Snooker.usd@
+    ]
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "Cue"
+    {
+        bool physics:kinematicEnabled = 0
+        vector3f physics:velocity = (7.156695, 0.044161778, -0.7872515)
+        bool physxRigidBody:enableCCD = 1
+        int physxRigidBody:lockedRotAxis = 7
+    }
+}
+
