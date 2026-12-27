@@ -303,7 +303,9 @@ export async function create(canvas, click) {
       model.position.set(p[0], p[1], Z + R + (p[2] || 0));
       shadow.visible = !p[2];
       shadow.position.set(p[0] + 0.004, p[1] + 0.004, Z + 0.00035);
-      if (moving && old) {
+      if (moving && p.length === 7) {
+        model.quaternion.set(p[3], p[4], p[5], p[6]).normalize();
+      } else if (moving && old) {
         const dx = p[0] - old[0],
           dy = p[1] - old[1],
           d = Math.hypot(dx, dy);

@@ -145,8 +145,8 @@ class Table:
         if self.motion and time.monotonic() >= self.motion["end"]:
             self.game, self.balls = self.motion["final"]
             for i, p in self.motion["frames"][-1].items():
-                if len(p) == 3 and i not in self.balls and i:
-                    self.held[i] = p
+                if len(p) >= 3 and p[2] < -0.03 and i not in self.balls and i:
+                    self.held[i] = p[:3]
             if self.game.winner:
                 self.score[self.game.winner - 1] += 1
             self.motion = None
@@ -329,7 +329,10 @@ def main():
         ap.error("請指定區域網路的 IPv4")
     if not 1 <= args.port <= 65535:
         ap.error("請指定有效的連接埠")
-    t = Table(args.port, str(args.address) if args.address else None)
+    try:
+        t = Table(args.port, str(args.address) if args.address else None)
+    except ValueError as exc:
+        ap.error(str(exc))
     try:
         control = serve(t, "127.0.0.1", args.port)
     except OSError:

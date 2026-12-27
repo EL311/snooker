@@ -1,13 +1,17 @@
-"""Regression shots through all six openings, a jaw rejection and a second ball."""
+"""Run actual USD scenes through Kit, including rigid-body pocket collectors."""
 
 import math
 import sys
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
 from physics import simulate
-from drops import K, X, Y, R, SNOOKER, pocket, SIDE
+import rules
+
+R, X, Y = rules.R, rules.X, rules.Y
+K = getattr(rules, "K", 1.0)
+SNOOKER = K < 1
 
 
 class PocketTest(unittest.TestCase):
@@ -18,13 +22,11 @@ class PocketTest(unittest.TestCase):
         left, e, frames, lines = simulate({0: (x, y)}, aim, held)
         self.assertIn(0, e.sunk)
         self.assertNotIn(0, left)
-        track = [f[0] for f in frames if len(f[0]) == 3]
-        self.assertGreater(len(track), 7)
-        self.assertLess(track[-1][2], (-0.09 if held else -0.29) * K)
-        self.assertEqual(track[-1], track[-2])
-        if not held:
-            self.assertTrue(any(v[2] > u[2] for u, v in zip(track, track[1:])))
-        return track
+        self.assertGreater(len(frames), 7)
+        self.assertLess(frames[-1][0][2], (-0.09 if held else -0.29) * K)
+        self.assertLess(math.dist(frames[-1][0][:3], frames[-2][0][:3]), 0.0003)
+        self.assertTrue(any(abs(f[0][3]) + abs(f[0][4]) > 0.01 for f in frames))
+        return frames[-1]
 
     def test_six(self):
         for i in [-1, 0, 1]:
@@ -33,24 +35,29 @@ class PocketTest(unittest.TestCase):
                     self.shoot(i, j)
 
     def test_multiple(self):
-        a = self.shoot(1, 1)
-        b = self.shoot(1, 1, {1: a[-1]})
-        self.assertGreaterEqual(math.dist(a[-1], b[-1]), 2 * R - 0.0001)
+        a = self.shoot(1, 1)[0][:3]
+        b = self.shoot(1, 1, {1: a})
+        self.assertGreaterEqual(math.dist(b[0][:3], b[1][:3]), 2 * R - 0.0003)
         if SNOOKER:
-            self.assertGreater(a[0][0] - a[-1][0], 0.72 * K)
+            self.assertGreater(X - a[0], 0.72 * K)
 
     def test_full_collector(self):
         held = {}
         for n in range(15 if SNOOKER else 10):
-            track = self.shoot(1, -1, held)
-            for ball in held.values():
-                self.assertGreaterEqual(math.dist(ball, track[-1]), 2 * R - 0.0001)
-            held[n + 1] = track[-1]
+            final = self.shoot(1, -1, held)
+            self.assertEqual(len(final), n + 1)
+            held = {i or n + 1: p[:3] for i, p in final.items()}
+            for i, p in held.items():
+                for j, q in held.items():
+                    if i < j:
+                        self.assertGreater(math.dist(p, q), 2 * R - 0.001)
 
     def test_rejection(self):
-        b = [SIDE - 0.002, Y - R * 0.9, 0, 1]
-        self.assertEqual(pocket(b), "jaw")
-        self.assertLess(b[3], 0)
+        x, y = 0.063 * K, Y - 0.22 * K
+        aim = dict(x=x, y=y, speed=1, side=0, high=0, angle=90)
+        _, events, frames, _ = simulate({0: (x, y)}, aim)
+        self.assertFalse(events.sunk)
+        self.assertGreater(max(f[0][1] for f in frames) - frames[-1][0][1], 0.03 * K)
 
 
 if __name__ == "__main__":

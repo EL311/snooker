@@ -57,7 +57,7 @@ async function api(action, fields = {}, auth = token) {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Seat": auth },
     body: JSON.stringify({ action, version: state?.version, ...fields }),
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await response.json();
   if (!response.ok) {
